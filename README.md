@@ -1,0 +1,18 @@
+# Tanulókártyák
+
+Interaktív tanulókártyák (tanulás, ismétlés, teszt) több tárgyhoz, menüből választva. Telepíthető appként is (App telepítése gomb).
+
+**Online:** https://csnge.github.io/tanulokartyak/
+
+## Tárgyak
+
+- Értékítélet és attitűd – 18 tétel (`targyak/attitud.js`)
+- Vezetéspszichológia – 2. rész (`targyak/vezetes.js`)
+
+## Új tárgy hozzáadása
+
+1. `targyak/_minta.js` lemásolása `targyak/<azonosító>.js` néven, kitöltve.
+2. `index.html`: egy új `<script src="targyak/<azonosító>.js"></script>` sor a többi mellé.
+3. `sw.js`: a fájl felvétele a `CORE` listába, és a `C` verzió emelése.
+
+A haladás tárgyanként, a böngészőben mentődik (`key` mező), ezért egy tárgy kulcsát később ne változtasd.
