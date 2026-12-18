@@ -11,6 +11,7 @@ Interaktív tanulókártyák (tanulás, ismétlés, teszt) több tárgyhoz, men�
 - Záróvizsga 1. tétel – Pályatanácsadás és fejlődéslélektan (`targyak/zv1.js`)
 - Záróvizsga 2. tétel – A megismerés építőkövei (`targyak/zv2.js`)
 - Záróvizsga 3. tétel – Attitűd és döntés (`targyak/zv3.js`)
+- Záróvizsga 4. tétel – Az egészséges személyiség (`targyak/zv4.js`)
 
 ## Új tárgy hozzáadása
 
