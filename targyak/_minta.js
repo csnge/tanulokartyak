@@ -2,7 +2,7 @@
 // Utána: index.html-ben egy <script src="targyak/<azonosító>.js"></script> sor, sw.js-ben egy sor a CORE listába + verzió emelése.
 TARGY('minta',{
   title:'Tárgy neve',                 // a menüben és a fejlécben
-  color:'#ffbfa6',                    // a pakli színe (elhagyható: ekkor automatikus)
+  color:'#f4d3c4',                    // a pakli színe (elhagyható: ekkor automatikus)
   kicker:'Rövid felirat',             // kis felirat a cím fölött (pl. szak, félév)
   desc:'Egy mondat arról, mit fed le.',
   key:'minta-kartyak-v1',             // a haladás mentésének kulcsa – tárgyanként egyedi legyen, később ne változtasd
