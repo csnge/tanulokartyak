@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2e9d5e">
+<meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13151d" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,100 +14,225 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Tanulókártyák</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm study desk, encouraging, no clutter
-   IDEA: a Leitner box of index cards — cards travel forward through boxes as you know them
-   PICTURE: the large index card itself, which flips over on tap
-   COLOUR and TYPE: white page, fresh green secondary, light lime-green accent; Newsreader for card text, Instrument Sans for UI
-   LAYOUT: modest header, controls in one band, the card centred and large, actions under it */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101a15);--desk:light-dark(#2e9d5e,#1f6b44);--paper:light-dark(#ffffff,#18251e);--ink:light-dark(#17221c,#ecf5ef);--mute:light-dark(#56655c,#a3b8ab);--line:light-dark(#d6e3da,#2c4236);--acc:light-dark(#8fd16a,#8fd16a);--ok:light-dark(#1f8a5b,#4fd197);--mid:light-dark(#b7791f,#f2c14e);--bad:light-dark(#c8323b,#ff7b82);--chip:light-dark(#ffffff,#1c2c23)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* TANULÓKÁRTYÁK – dizájn
+   ÖTLET: egy pakli kártya a pontozott füzetlapon. Minden tárgy saját színű pakli.
+   JÁTÉK: kirepülő kártyák, sorozatszámláló, konfetti a jó kör végén, legyező paklik a menüben.
+   BETŰ: Bricolage Grotesque (címek, kérdések) + Figtree (szöveg). */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef0f6,#13151d);--paper:light-dark(#ffffff,#1d2030);--ink:light-dark(#1c1f2e,#eef0f8);--mute:light-dark(#5d6479,#a3a9be);
+ --line:light-dark(#dde1eb,#2f3347);--chip:light-dark(#ffffff,#24283a);--deck:#6d4aff;
+ --soft:color-mix(in oklab,var(--deck) 12%,var(--paper));--deep:color-mix(in oklab,var(--deck) 72%,var(--ink));
+ --desk:var(--deck);--acc:var(--deck);
+ --ok:#0f9d69;--okd:#0a7a51;--mid:#f5a524;--midd:#c47d08;--bad:#f0444a;--badd:#c42a30;
+ --disp:"Bricolage Grotesque",system-ui,sans-serif;--r:24px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(color-mix(in oklab,var(--ink) 11%,transparent) 1px,transparent 1.3px);background-size:22px 22px;
+ color:var(--ink);font:16px/1.55 "Figtree",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--deck);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+
+/* fejléc */
+.top{padding:22px 0 4px}
+.top-in{max-width:860px;margin:0 auto;padding:0 max(4vw,16px);display:flex;gap:12px 20px;align-items:flex-start;justify-content:space-between}
+.top-in>div{flex:1}
+#tomenu{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:999px;min-height:38px;padding:0 14px 0 10px;margin:0 0 14px;font-weight:600;font-size:14px}
+#tomenu:hover{border-color:var(--ink)}
+#tomenu[hidden]{display:none}
+.top h1{margin:0;font:800 clamp(32px,5.6vw,48px)/1 var(--disp);letter-spacing:-.025em;text-wrap:balance}
+.top h1 .w{display:inline-block;white-space:nowrap}
+.top h1 .l{display:inline-block;animation:hop .7s cubic-bezier(.25,1.7,.45,1) both;animation-delay:calc(var(--i)*35ms)}
+@keyframes hop{0%{opacity:0;transform:translateY(18px) rotate(calc(var(--r)*1deg)) scale(.7)}60%{opacity:1}100%{opacity:1;transform:none}}
+#sum{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px;color:var(--mute);font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 11px 4px 9px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--mute))}
+.pill span{color:var(--mute);font-weight:500}
+#inst{border:0;background:var(--ink);color:var(--bg);font:600 14px/1 "Figtree",system-ui,sans-serif;border-radius:999px;min-height:42px;padding:0 16px;display:none;align-items:center;gap:8px;flex:none;margin-top:2px}
+#inst svg{width:17px;height:17px}
+#instbox{position:fixed;inset:0;background:color-mix(in oklab,var(--ink) 45%,transparent);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
+#instbox .p{background:var(--paper);color:var(--ink);border-radius:var(--r);max-width:440px;width:100%;padding:26px 24px 22px;box-shadow:0 30px 60px -25px rgba(0,0,0,.45);animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
+#instbox h3{margin:0 0 6px;font:750 24px/1.2 var(--disp);letter-spacing:-.01em}
+#instbox ol{margin:12px 0 18px;padding-left:22px;font-size:16px;line-height:1.55}
+#instbox li{margin-bottom:8px}
+#instbox .x{width:100%;border:0;border-radius:999px;min-height:50px;background:var(--ink);color:var(--paper);font-weight:700;font-size:16px}
+
+/* menü */
+#menu{max-width:860px;margin:0 auto;padding:22px max(4vw,16px) 56px}
+#menu h2{font:750 22px/1.2 var(--disp);margin:6px 0 4px;letter-spacing:-.01em}
+#menu>p{color:var(--mute);margin:0 0 20px;max-width:60ch}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.deck{--c:var(--deck);display:flex;flex-direction:column;text-align:left;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+ box-shadow:0 18px 34px -26px color-mix(in oklab,var(--c) 80%,transparent);transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.deck:hover{transform:translateY(-3px) rotate(-.4deg)}
+.deck:active{transform:scale(.98)}
+.deck .art{position:relative;height:120px;background:var(--c);overflow:hidden}
+.deck .art span{position:absolute;left:50%;bottom:-46px;width:88px;height:118px;margin-left:-44px;border-radius:12px;background:#fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.4);
+ transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.deck .art span:nth-child(1){transform:translateX(-34px) rotate(-14deg);background:color-mix(in oklab,#fff 70%,var(--c))}
+.deck .art span:nth-child(2){transform:translateX(30px) rotate(11deg);background:color-mix(in oklab,#fff 85%,var(--c))}
+.deck .art span:nth-child(3){transform:translateY(-6px);background:#fff linear-gradient(var(--c),var(--c)) 14px 18px/42px 7px no-repeat}
+.deck .art span:nth-child(3)::after{content:"";position:absolute;left:14px;right:14px;top:34px;height:30px;background:repeating-linear-gradient(#dfe2ea 0 4px,transparent 4px 11px)}
+.deck:hover .art span:nth-child(1),.deck:focus-visible .art span:nth-child(1){transform:translateX(-58px) translateY(-8px) rotate(-24deg)}
+.deck:hover .art span:nth-child(2),.deck:focus-visible .art span:nth-child(2){transform:translateX(54px) translateY(-6px) rotate(20deg)}
+.deck:hover .art span:nth-child(3),.deck:focus-visible .art span:nth-child(3){transform:translateY(-18px)}
+.deck .bd{display:flex;flex-direction:column;gap:8px;padding:16px 20px 20px;flex:1}
+.deck .k{font-size:13.5px;font-weight:600;color:var(--mute)}
+.deck h3{margin:0;font:750 25px/1.1 var(--disp);letter-spacing:-.015em}
+.deck .d{color:var(--mute);font-size:14.5px;margin:0}
+.deck .st{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;color:var(--mute);margin-top:auto;padding-top:8px}
+.deck .st b{color:var(--ink)}
+.deck .bar{display:flex;height:8px;border-radius:99px;background:color-mix(in oklab,var(--ink) 8%,transparent);overflow:hidden}
+.deck .bar i{display:block;height:100%}
+.deck .bar .k1{background:var(--ok)}.deck .bar .k2{background:var(--mid)}
+.deck.add{background:transparent;border:2px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;text-align:center;padding:28px 20px;gap:6px;min-height:200px}
+.deck.add .plus{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);font:500 30px/1 var(--disp);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.deck.add:hover .plus{transform:rotate(90deg)}
+.deck.add h3{font-size:20px}
+body.menu .ctl,body.menu .stage,body.menu .foot{display:none}
+body:not(.menu) #menu{display:none}
+
+/* vezérlők */
+.ctl{max-width:860px;margin:0 auto;padding:18px max(4vw,16px) 0}
+.tabs{display:flex;gap:4px;background:color-mix(in oklab,var(--ink) 7%,transparent);border-radius:999px;padding:4px;width:max-content;max-width:100%}
+.tabs button{border:0;background:none;padding:8px 20px;border-radius:999px;font-weight:650;min-height:42px;color:var(--mute);transition:background .2s,color .2s}
+.tabs button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1),0 4px 10px -6px rgba(0,0,0,.25)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.lab{font-size:13px;font-weight:600;color:var(--mute);margin-right:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:12px;min-width:42px;min-height:40px;padding:4px 10px;font-weight:650;font-size:14px;position:relative;overflow:hidden;transition:transform .15s}
+.chip:active{transform:scale(.93)}
+.chip[aria-pressed=true]{border-color:var(--deck);background:var(--deck);color:#fff}
+.chip .m{position:absolute;left:0;bottom:0;height:3px;background:var(--ok)}
+.chip[aria-pressed=true] .m{background:#fff;opacity:.7}
+.sel{border:1px solid var(--line);background:var(--chip);border-radius:999px;min-height:40px;padding:4px 14px;font-size:14px;font-weight:550}
+.sel[aria-pressed=true]{border-color:var(--deck);background:var(--soft);color:var(--deep);font-weight:700}
+#ftog{display:none;align-items:center;gap:8px;width:100%;margin-top:12px;border:1px solid var(--line);background:var(--paper);border-radius:14px;min-height:44px;padding:0 14px;font-weight:700;font-size:14px}
+#ftog span{margin-left:auto;color:var(--mute);font-weight:550}
+#ftog span::after{content:"";display:inline-block;width:7px;height:7px;margin:0 2px 2px 10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.ctl.fo #ftog span::after{transform:rotate(-135deg);margin-bottom:-2px}
+#tname{font-size:14px;color:var(--mute);margin-top:10px;min-height:1.4em}
+
+/* színpad + kártya */
+.stage{max-width:860px;margin:0 auto;padding:16px max(4vw,16px) 40px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:8px;min-height:28px}
+.prog{height:8px;background:color-mix(in oklab,var(--ink) 8%,transparent);border-radius:99px;margin-bottom:18px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--deck);border-radius:99px;transition:width .4s cubic-bezier(.3,1.4,.5,1)}
+.streak{display:inline-flex;align-items:center;gap:5px;margin-left:8px;background:var(--mid);color:#3a2500;border-radius:999px;padding:2px 10px 2px 8px;font-size:13px;font-weight:800}
+.streak.pop{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+.streak svg{width:14px;height:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);min-height:340px;padding:24px clamp(18px,4vw,40px) 22px;position:relative;cursor:pointer;display:flex;flex-direction:column;
+ box-shadow:0 1px 2px rgba(20,24,40,.06),0 9px 0 -4px color-mix(in oklab,var(--deck) 28%,var(--paper)),0 9px 0 -3px var(--line),0 18px 0 -9px color-mix(in oklab,var(--deck) 14%,var(--paper));
+ margin-bottom:18px;transition:transform .2s ease-in;transform:perspective(1400px) rotateY(0);backface-visibility:hidden}
+.card.fo{transform:perspective(1400px) rotateY(90deg)}
+.card.fi{transform:perspective(1400px) rotateY(-90deg);transition:none}
+.card.fin{transition:transform .22s ease-out}
+.card.deal{animation:deal .38s cubic-bezier(.25,1.4,.5,1)}
+@keyframes deal{from{transform:translateY(26px) scale(.94) rotate(1.5deg);opacity:.2}to{transform:none;opacity:1}}
+.card.fly1{transition:transform .3s cubic-bezier(.5,0,.8,.4),opacity .3s;transform:translateX(-115%) rotate(-14deg);opacity:0}
+.card.fly2{transition:transform .3s cubic-bezier(.5,0,.8,.4),opacity .3s;transform:translateY(60px) scale(.9);opacity:0}
+.card.fly3{transition:transform .3s cubic-bezier(.5,0,.8,.4),opacity .3s;transform:translateX(115%) rotate(14deg);opacity:0}
+.tag{display:flex;gap:6px 8px;flex-wrap:wrap;font-size:13px;color:var(--mute);align-items:center}
+.tag b{background:var(--deck);color:#fff;border-radius:999px;padding:3px 11px;font-weight:700}
+.tag em{font-style:normal;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--deep)}
+.q{font:650 clamp(22px,2.8vw,28px)/1.25 var(--disp);letter-spacing:-.012em;margin:22px 0 0;text-wrap:balance;overflow-wrap:break-word}
+.a{font-size:17px;line-height:1.6;margin-top:20px;padding-top:18px;border-top:2px dashed var(--line);display:none;overflow-wrap:break-word}
+.card.open .a{display:block}
+.hint{margin-top:auto;padding-top:20px;font-size:14px;color:var(--mute);text-align:center;display:flex;justify-content:center;align-items:center;gap:8px}
+.hint::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--deck);animation:tap 1.8s ease-in-out infinite}
+@keyframes tap{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1);opacity:1}}
+.card.open .hint{display:none}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.acts button{border:0;border-radius:18px;min-height:60px;font-weight:800;font-size:16px;color:#fff;padding:6px 6px 8px;box-shadow:0 5px 0 var(--sh);transition:transform .08s,box-shadow .08s}
+.acts button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sh)}
+.acts small{display:block;font-weight:600;font-size:12px;opacity:.88}
+.b1{background:var(--bad);--sh:var(--badd)}.b2{background:var(--mid);--sh:var(--midd);color:#3a2500!important}.b3{background:var(--ok);--sh:var(--okd)}
+.nav{display:flex;gap:10px}
+.nav button,.btn{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:16px;min-height:52px;font-weight:700;transition:transform .1s}
+.nav button:active,.btn:active{transform:scale(.97)}
+.nav button:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--deck);color:#fff;border-color:var(--deck);box-shadow:0 4px 0 color-mix(in oklab,var(--deck) 70%,#000)}
+.kbd{font-size:13px;color:var(--mute);text-align:center;margin-top:14px}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:11px 14px;min-height:54px;font-size:16.5px;line-height:1.4;display:flex;gap:12px;align-items:center;transition:border-color .15s,transform .1s}
+.opt:not(:disabled):hover{border-color:var(--deck)}
+.opt:not(:disabled):active{transform:scale(.985)}
+.opt:disabled{cursor:default;color:inherit}
+.opt kbd{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--deep);font:800 13px "Figtree",sans-serif}
+.opt.ok{border-color:var(--ok);background:color-mix(in oklab,var(--ok) 12%,var(--paper));animation:pop .4s cubic-bezier(.3,1.8,.5,1)}
+.opt.ok kbd{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--bad);background:color-mix(in oklab,var(--bad) 10%,var(--paper));animation:shake .4s}
+.opt.no kbd{background:var(--bad);color:#fff}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:none}}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.expl{margin-top:14px;font-size:16.5px;line-height:1.55;padding:13px 16px;background:var(--soft);border-radius:16px}
+.ans{list-style:none;margin:0;padding:0}
+.ans>li{position:relative;padding-left:20px;margin:0 0 10px}
+.ans>li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:3px;background:var(--deck);transform:rotate(45deg) scale(.8)}
+.ans b{font-weight:700;color:var(--deep)}
+.ans ul{list-style:none;margin:4px 0 0;padding:0}
+.ans ul li{position:relative;padding-left:16px;margin:2px 0;color:color-mix(in oklab,var(--ink) 85%,var(--mute))}
+.ans ul li::before{content:"–";position:absolute;left:0;color:var(--mute)}
+.oa{font-size:17px;line-height:1.6;margin-top:20px;padding-top:18px;border-top:2px dashed var(--line)}
+.end{text-align:center;cursor:default;align-items:center;justify-content:center;animation:deal .4s cubic-bezier(.25,1.4,.5,1)}
+.end h2{font:750 30px/1.1 var(--disp);margin:0 0 8px;letter-spacing:-.015em}
+.end p{color:var(--mute);margin:0 0 20px;max-width:46ch}
+.end .nav{width:100%;max-width:520px;flex-wrap:wrap}
+.big{font:800 clamp(58px,10vw,88px)/1 var(--disp);color:var(--deck);margin-bottom:8px;letter-spacing:-.03em}
+.foot{max-width:860px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.foot button{border:1px solid var(--line);background:var(--paper);border-radius:999px;min-height:40px;padding:4px 14px;font-size:14px;color:var(--mute)}
+#rst.warn{border-color:var(--bad);color:var(--bad)}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.cf i{position:absolute;left:50%;top:38%;width:9px;height:14px;border-radius:2px;animation:cf 1.5s cubic-bezier(.15,.6,.4,1) forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--rr));opacity:0}}
+@media(max-width:600px){
+ .top{padding-top:14px}
+ .top-in{position:relative}
+ #inst{position:absolute;right:max(4vw,16px);top:0;margin:0}
+ body.menu .top-in:has(#inst[style*="inline-flex"])>div{padding-top:52px}
+ body:not(.menu) .top h1{margin-top:2px}
+ #ftog{display:flex}
+ .ctl:not(.fo) .row,.ctl:not(.fo) #tname{display:none!important}
+ .top h1{font-size:32px}
+ #inst{min-height:38px;padding:0 12px;font-size:13px}
+ .card{min-height:270px;padding:18px 16px 18px;border-radius:20px}
+ .tag span{display:none}
+ .q{font-size:21px;margin-top:16px}.a,.oa,.opt,.expl{font-size:16.5px}
+ .acts{gap:8px}.acts button{min-height:60px;font-size:15px;line-height:1.2}.acts small{font-size:11px}
+ .kbd{display:none}.tabs{width:100%}.tabs button{flex:1;padding:8px 6px}
+ .ctl{padding-top:14px}.row{margin-top:10px;gap:6px}
+ #chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%}
+ #chips .chip{min-width:0;min-height:38px;padding:2px;font-size:14px}
+ #chips .chip[data-t="0"]{grid-column:span 2}
+ .lab{width:100%;margin:0}
+ .sel{min-height:38px;padding:3px 12px;font-size:13px}
+ .stage{padding-top:12px}
+ .foot{flex-direction:column;align-items:flex-start}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<style>
-.top{background:var(--desk);color:#fff;padding:22px 0 18px}
-.top-in{max-width:980px;margin:0 auto;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
-.top h1{margin:0;font:600 clamp(26px,4vw,36px)/1.05 "Newsreader",serif;text-wrap:balance}
-.top h1 .w{display:inline-block;white-space:nowrap}
-.top h1 .l{display:inline-block;animation:swim .8s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*55ms)}
-@keyframes swim{0%{opacity:0;transform:translate(-36px,26px) rotate(calc(var(--r)*1deg)) scale(.6)}55%{opacity:1}100%{opacity:1;transform:none}}
-.top p{animation:fadeup .6s ease-out 1.15s both}
-@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.top p{margin:4px 0 0;color:#effaf3;font-size:15px}
-</style>
 <header class="top"><div class="top-in">
-  <div><button id="tomenu" type="button" hidden>← Tárgyak</button><h1>Tanulókártyák</h1><p id="sum">Kártyák betöltése…</p></div>
-<style>
-#inst{border:0;background:#fff;color:#1f7a47;font:600 15px/1 "Instrument Sans",system-ui,sans-serif;border-radius:12px;min-height:44px;padding:0 18px;display:none;align-items:center;gap:8px;box-shadow:0 2px 0 rgba(0,0,0,.12);cursor:pointer}
-#inst svg{width:18px;height:18px}
-#instbox{position:fixed;inset:0;background:rgba(10,30,20,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-#instbox .p{background:var(--paper);color:var(--ink);border-radius:16px;max-width:440px;width:100%;padding:24px 22px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
-#instbox h3{margin:0 0 6px;font:600 24px/1.2 "Newsreader",serif}
-#instbox ol{margin:12px 0 18px;padding-left:22px;font-size:16px;line-height:1.55}
-#instbox li{margin-bottom:6px}
-#instbox .x{width:100%;border:0;border-radius:12px;min-height:48px;background:var(--desk);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
-@media(max-width:600px){#inst{width:100%;justify-content:center}}
-</style>
+  <div><button id="tomenu" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Tárgyak</button><h1>Tanulókártyák</h1><p id="sum">Kártyák betöltése…</p></div>
 <button id="inst" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>App telepítése</button></div></header>
 
 
-<style>
-#tomenu{border:0;background:rgba(255,255,255,.16);color:#fff;font:600 14px/1 "Instrument Sans",system-ui,sans-serif;border-radius:10px;min-height:36px;padding:0 12px;margin:0 0 10px;cursor:pointer}
-#tomenu:hover{background:rgba(255,255,255,.26)}
-#menu{max-width:980px;margin:0 auto;padding:22px max(4vw,16px) 48px}
-#menu h2{font:600 22px/1.2 "Newsreader",serif;margin:0 0 4px}
-#menu>p{color:var(--mute);margin:0 0 18px}
-.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.deck{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;box-shadow:0 1px 0 var(--line),0 18px 40px -26px rgba(20,60,40,.35);cursor:pointer;transition:transform .15s,border-color .15s}
-.deck:hover{transform:translateY(-2px);border-color:var(--desk)}
-.deck .k{font-size:13px;font-weight:600;color:var(--desk);text-transform:uppercase;letter-spacing:.06em}
-.deck h3{margin:0;font:600 26px/1.15 "Newsreader",serif}
-.deck .d{color:var(--mute);font-size:15px;margin:0}
-.deck .st{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:auto;padding-top:6px}
-.deck .st b{color:var(--ink)}
-.deck .bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
-.deck .bar i{display:block;height:100%;background:var(--ok)}
-.deck.add{border-style:dashed;background:none;box-shadow:none;justify-content:center;align-items:flex-start}
-.deck.add .plus{font:600 34px/1 "Newsreader",serif;color:var(--desk)}
-.deck .go{align-self:flex-start;background:var(--desk);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px}
-body.menu .ctl,body.menu .stage,body.menu .foot{display:none}
-body:not(.menu) #menu{display:none}
-</style>
 <section id="menu" aria-label="Tárgyválasztó">
-  <h2>Mit tanulsz most?</h2>
-  <p>Válassz egy tárgyat. A haladásod tárgyanként külön mentődik ebben a böngészőben.</p>
+  <h2>Melyik paklit veszed elő?</h2>
+  <p>Minden tárgy egy külön pakli. A haladásod tárgyanként mentődik ebben a böngészőben.</p>
   <div class="decks" id="decks"></div>
 </section>
-<style>
-.ctl{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 0}
-.tabs{display:flex;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%}
-.tabs button{border:0;background:none;padding:9px 16px;border-radius:9px;font-weight:600;min-height:44px;color:var(--mute)}
-.tabs button[aria-pressed=true]{background:var(--desk);color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
-.lab{font-size:13px;color:var(--mute);margin-right:4px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--chip);border-radius:10px;min-width:44px;min-height:40px;padding:4px 9px;font-weight:600;font-size:14px;position:relative;overflow:hidden}
-.chip[aria-pressed=true]{border-color:var(--desk);background:var(--desk);color:#fff}
-:root[data-theme=dark] .chip[aria-pressed=true],.chip[aria-pressed=true]{}
-.chip .m{position:absolute;left:0;bottom:0;height:3px;background:var(--ok)}
-.sel{border:1px solid var(--line);background:var(--chip);border-radius:10px;min-height:40px;padding:4px 12px;font-size:14px}
-.sel[aria-pressed=true]{border-color:var(--desk);background:light-dark(#e9f7ee,#1d3a2a);color:light-dark(#1f7a47,#bff0cf);font-weight:600}
-#tname{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.4em}
-</style>
 <section class="ctl">
   <div class="tabs" role="group" aria-label="Mód">
     <button data-mode="learn" aria-pressed="false">Tanulás</button>
     <button data-mode="rev" aria-pressed="true">Ismétlés</button>
     <button data-mode="test" aria-pressed="false">Teszt</button>
   </div>
+  <button id="ftog" type="button" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Szűrés<span></span></button>
   <div class="row"><span class="lab" id="unitlab">Tételek</span><div class="chips" id="chips"></div><button class="sel" id="multi" aria-pressed="false" title="Bekapcsolva több tételt is kijelölhetsz">+ Több tétel</button></div>
   <div class="row" id="kindrow"><span class="lab">Típus</span><div class="chips" id="kinds"></div>
     <button class="sel" id="shuf" aria-pressed="false">Keverés</button><button class="sel" id="hard" aria-pressed="false">Csak a nem tudottak</button></div>
@@ -114,73 +240,6 @@ body:not(.menu) #menu{display:none}
   <div id="tname"></div>
 </section>
 
-<style>
-.stage{max-width:980px;margin:0 auto;padding:14px max(4vw,16px) 40px}
-.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-bottom:8px}
-.prog{height:4px;background:var(--line);border-radius:4px;margin-bottom:14px;overflow:hidden}
-.prog b{display:block;height:100%;background:var(--acc);transition:width .3s}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 0 var(--line),0 18px 40px -22px rgba(20,60,40,.35);min-height:340px;padding:26px clamp(18px,4vw,44px) 24px;position:relative;cursor:pointer;display:flex;flex-direction:column}
-.tag{display:flex;gap:6px 8px;flex-wrap:wrap;font-size:13px;color:var(--mute);align-items:center;padding-bottom:12px;border-bottom:2px solid var(--acc)}
-.tag b{background:var(--desk);color:#fff;border-radius:6px;padding:1px 8px;font-weight:600}
-.tag em{font-style:normal;border:1px solid var(--line);border-radius:6px;padding:0 7px;background:var(--paper)}
-.q{font:500 clamp(21px,2.6vw,27px)/1.3 "Newsreader",serif;margin:20px 0 0;text-wrap:balance;overflow-wrap:break-word}
-.a{font:400 18px/1.6 "Newsreader",serif;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);display:none;overflow-wrap:break-word}
-.card.open .a{display:block}
-.card{transition:transform .2s ease-in;transform:perspective(1400px) rotateY(0);backface-visibility:hidden}
-.card.fo{transform:perspective(1400px) rotateY(90deg)}
-.card.fi{transform:perspective(1400px) rotateY(-90deg);transition:none}
-.card.fin{transition:transform .22s ease-out}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.hint{margin-top:auto;padding-top:18px;font-size:14px;color:var(--mute);text-align:center}
-.card.open .hint{display:none}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.acts button{border:0;border-radius:12px;min-height:54px;font-weight:700;font-size:16px;color:#fff;padding:6px}
-.acts small{display:block;font-weight:500;font-size:12px;opacity:.85}
-.b1{background:var(--bad)}.b2{background:var(--mid)}.b3{background:var(--ok)}
-.nav{display:flex;gap:10px;margin-top:14px}
-.nav button,.btn{flex:1;border:1px solid var(--line);background:var(--chip);border-radius:12px;min-height:50px;font-weight:600}
-.btn.pri{background:var(--desk);color:#fff;border-color:var(--desk)}
-.kbd{font-size:13px;color:var(--mute);text-align:center;margin-top:12px}
-.opts{display:grid;gap:10px;margin-top:22px}
-.opt{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 16px;min-height:50px;font:400 17px/1.4 "Newsreader",serif;display:flex;gap:12px;align-items:center}
-.opt kbd{font:600 13px "Instrument Sans";border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mute)}
-.opt.ok{border-color:var(--ok);background:light-dark(#e6f6ee,#173a2d)}
-.opt.no{border-color:var(--bad);background:light-dark(#fbe9ea,#3d1e27)}
-.expl{margin-top:14px;font:400 17px/1.55 "Newsreader",serif;padding:12px 14px;border-left:3px solid var(--acc);background:light-dark(#f1faf3,#1d2e24);border-radius:0 8px 8px 0}
-.ans{list-style:none;margin:0;padding:0}
-.ans>li{position:relative;padding-left:18px;margin:0 0 10px}
-.ans>li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--desk)}
-.ans b{font-weight:600;color:light-dark(#1d6b45,#9fe0b8)}
-.ans ul{list-style:none;margin:4px 0 0;padding:0}
-.ans ul li{position:relative;padding-left:16px;margin:2px 0}
-.ans ul li::before{content:"–";position:absolute;left:0;color:var(--mute)}
-.oa{font:400 18px/1.6 "Newsreader",serif;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
-.end{text-align:center;cursor:default;align-items:center;justify-content:center}
-.end h2{font:600 30px/1.1 "Newsreader",serif;margin:0 0 8px}
-.end p{color:var(--mute);margin:0 0 18px;max-width:46ch}
-.end .nav{width:100%;max-width:520px}
-.big{font:600 clamp(48px,9vw,72px)/1 "Newsreader",serif;color:var(--desk);margin-bottom:6px}
-.foot{max-width:980px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
-.foot button{border:1px solid var(--line);background:none;border-radius:10px;min-height:40px;padding:4px 12px;font-size:14px;color:var(--mute)}
-#rst.warn{border-color:var(--bad);color:var(--bad)}
-@media(max-width:600px){
-.card{min-height:260px;padding:18px 16px 18px;border-radius:14px}
-.tag span{display:none}
-.q{font-size:21px;margin-top:16px}.a,.oa,.opt,.expl{font-size:17px}
-.acts{gap:8px}.acts button{min-height:58px;font-size:15px;line-height:1.2}.acts small{font-size:11px}
-.kbd{display:none}.tabs{width:100%}.tabs button{flex:1;padding:9px 6px}
-.ctl{padding-top:12px}.row{margin-top:10px;gap:6px}
-#chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%}
-#chips .chip{min-width:0;min-height:38px;padding:2px;font-size:14px}
-#chips .chip[data-t="0"]{grid-column:span 2}
-.lab{width:100%;margin:0}
-.sel{min-height:38px;padding:3px 10px;font-size:13px}
-.top{padding:16px 0 14px}.top-in{gap:10px}
-
-.stage{padding-top:10px}
-.foot{flex-direction:column;align-items:flex-start}
-}
-</style>
 <main class="stage">
   <div class="meta"><span id="m1"></span><span id="m2"></span></div>
   <div class="prog"><b id="pb" style="width:0"></b></div>
@@ -208,6 +267,9 @@ addEventListener('hashchange',()=>location.reload());
 }
 {
 const DECK=window.DECK,DECKS=window.DECKS,UNIT=DECK?DECK.unit:'tétel';
+const PAL=['#6d4aff','#0f9b8e','#ff6a3d','#e0428a','#2f7cf6','#d99a00'];
+const colorOf=id=>{const d=DECKS[id];return d.color||PAL[Object.keys(DECKS).indexOf(id)%PAL.length]};
+if(DECK)document.documentElement.style.setProperty('--deck',colorOf(window.DECKID));
 if(DECK){document.querySelector('.top h1').textContent=DECK.title;document.title=DECK.title+' – tanulókártyák';document.getElementById('unitlab').textContent=DECK.units;document.getElementById('foottxt').textContent=DECK.foot;document.getElementById('tomenu').hidden=false}
 {const t=document.querySelector('.top h1'),s=t.textContent;let i=0;t.setAttribute('aria-label',s);
   t.innerHTML=s.split(' ').map(w=>'<span class="w" aria-hidden="true">'+[...w].map(c=>`<span class="l" style="--i:${i++};--r:${(i%2?1:-1)*(8+i%3*6)}">${c}</span>`).join('')+'</span>').join(' ')}
@@ -234,18 +296,19 @@ function header(){
   const tot=ALL.length,now=Date.now();let cnt=[0,0,0,0,0,0],nw=0,due=0;
   ALL.forEach(c=>{const s=S[c.id];if(!s){nw++;return}cnt[s.b]++;if(s.d<=now)due++});
   let known=0,hardN=0;ALL.forEach(c=>{const r=lr(c.id);if(r===3)known++;else if(r)hardN++});
-  $('#sum').textContent=`${tot} kártya · ${known} tudom · ${hardN} még gyakorolni kell · ${nw} új · ${due} ma esedékes`;
+  $('#sum').innerHTML=`<span class="pill" style="--c:var(--deck)"><i></i>${tot} <span>kártya</span></span><span class="pill" style="--c:var(--ok)"><i></i>${known} <span>tudom</span></span><span class="pill" style="--c:var(--mid)"><i></i>${hardN} <span>gyakorolni</span></span><span class="pill"><i></i>${nw} <span>új</span></span><span class="pill" style="--c:var(--ink)"><i></i>${due} <span>ma esedékes</span></span>`;
   $('#hard').textContent=`Csak a nem tudottak (${hardN})`;$('#hard').setAttribute('aria-pressed',hard);
   $('#chips').innerHTML=`<button class="chip" data-t="0" aria-pressed="${!selT.size}">Mind</button>`+D.map(t=>{const cs=ALL.filter(c=>c.n===t.n),m=cs.filter(c=>lr(c.id)===3).length;return`<button class="chip" data-t="${t.n}" aria-pressed="${selT.has(t.n)}" title="${esc(t.t)} – ${m}/${cs.length} megtanulva">${t.n}<span class="m" style="width:${m/cs.length*100}%"></span></button>`}).join('');
   $('#kinds').innerHTML=`<button class="sel" data-k="" aria-pressed="${!selK.size}">Mind</button>`+Object.entries(KINDS).map(([k,v])=>`<button class="sel" data-k="${k}" aria-pressed="${selK.has(k)}">${v}</button>`).join('');
   $('#shuf').setAttribute('aria-pressed',shuf);$('#multi').setAttribute('aria-pressed',multiT);$('#multi').textContent=multiT?`Több ${UNIT}: be`:`+ Több ${UNIT}`;
   $('#kindrow').style.display=mode==='test'?'none':'flex';$('#ttrow').style.display='none';
   $('#ttypes').innerHTML=[['','Mind'],['m','Feleletválasztós'],['o','Nyitott (fordítós)']].map(([k,v])=>`<button class="sel" data-tt="${k}" aria-pressed="${ttype===k}">${v}</button>`).join('');
+  $('#ftog span').textContent=selT.size===1?`${[...selT][0]}. ${UNIT}`:selT.size?`${selT.size} ${UNIT}`:`Mind a ${D.length} ${UNIT}`;
   $('#tname').textContent=selT.size===1?`${[...selT][0]}. ${D.find(t=>t.n===[...selT][0]).t}`:selT.size?`${selT.size} ${UNIT} kiválasztva`:`Mind a ${D.length} ${UNIT}`;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
 }
 
-function start(){open=false;done=0;stats={1:0,2:0,3:0};practice=false;
+function start(){cfShown=false;streak=0;open=false;done=0;stats={1:0,2:0,3:0};practice=false;
   if(mode==='rev'&&hard){q=mix(pool()).slice(0,20);qi=0}
   else if(mode==='rev'){const now=Date.now(),p=pool();
     const seen=p.filter(c=>S[c.id]&&S[c.id].d<=now).sort((a,b)=>S[a.id].b-S[b.id].b);
@@ -257,10 +320,12 @@ function start(){open=false;done=0;stats={1:0,2:0,3:0};practice=false;
 function practiceAll(){q=mix(pool()).slice(0,20);qi=0;done=0;practice=true;stats={1:0,2:0,3:0};open=false;render()}
 
 function cardHTML(c,actions){const t=D.find(x=>x.n===c.n);
-  return`<div class="card${open?' open':''}" id="cd" tabindex="0" role="button" aria-label="Kártya megfordítása"><div class="tag"><b>${c.n}. ${UNIT}</b><em>${KINDS[c.k]}</em><span>${esc(t.t)}</span></div>
+  const dl=deal;deal=false;return`<div class="card${open?' open':''}${dl?' deal':''}" id="cd" tabindex="0" role="button" aria-label="Kártya megfordítása"><div class="tag"><b>${c.n}. ${UNIT}</b><em>${KINDS[c.k]}</em><span>${esc(t.t)}</span></div>
   <p class="q">${esc(c.q)}</p><div class="a">${fmt(c.a)}</div><div class="hint">Gondold végig a választ, aztán koppints a kártyára</div></div>${actions}`}
 
-function render(){render0();persist()}
+function render(){render0();persist();
+  if(mode==='rev'&&qi>=q.length&&done>=5&&stats[3]/done>=.7)confetti();
+  if(mode==='test'&&tq.length&&ti>=tq.length&&tscore/tq.length>=.8)confetti()}
 function render0(){header();const v=$('#view');
   if(mode==='rev'){
     if(qi>=q.length){const hn=ALL.filter(c=>{const r=lr(c.id);return r>0&&r<3}).length,hb=hn&&!hard?`<button class="btn" id="gohard">Nem tudottak ismétlése (${hn})</button>`:'';const p=pool(),later=p.filter(c=>S[c.id]&&S[c.id].d>Date.now()&&lr(c.id)!==3).length,lk=p.filter(c=>S[c.id]&&S[c.id].d>Date.now()&&lr(c.id)===3).length;
@@ -268,7 +333,7 @@ function render0(){header();const v=$('#view');
       v.innerHTML=done?`<div class="card end"><div class="big">${stats[3]}/${done}</div><h2>Kör vége</h2><p>Tudtam: ${stats[3]} · Majdnem: ${stats[2]} · Nem tudtam: ${stats[1]}. Amit tudtál, az néhány nap múlva jön vissza, minden újabb „Tudtam” után egyre később. A „Majdnem” holnap, a „Nem tudtam” már ebben a körben is újra előkerül.</p><div class="nav"><button class="btn pri" id="again">Következő kör</button>${hb||'<button class="btn" id="pall">Gyakorlás mindenből</button>'}</div></div>`
       :(hard?`<div class="card end"><h2>Nincs nem tudott kártya</h2><p>Ebben a szűrésben minden kártyára azt jelölted, hogy tudod.</p><div class="nav"><button class="btn pri" id="hard">Vissza az összeshez</button>`:`<div class="card end"><h2>Mára végeztél</h2><p>${later?later+' „Majdnem” jelölésű kártya holnap jön vissza. ':''}${lk?'A tudott kártyák ('+lk+') néhány nap múlva térnek vissza. ':''}Ha most is átnéznéd őket, a Tanulás módban vagy a Gyakorlásban megteheted.</p><div class="nav">${hb?hb.replace('class="btn"','class="btn pri"'):'<button class="btn pri" id="pall">Gyakorlás mindenből</button>'}`)+`<button class="btn" id="tolearn">Tanulás mód</button></div></div>`;return}
     const c=q[qi],s=S[c.id];
-    $('#m1').textContent=`${practice?'Gyakorlás':'Ismétlés'} · ${qi+1} / ${q.length}`;$('#m2').textContent=s?`${s.b+1}. doboz`:'Új kártya';
+    $('#m1').innerHTML=`${practice?'Gyakorlás':'Ismétlés'} · ${qi+1} / ${q.length}`+(streak>=3?`<span class="streak${spop?' pop':''}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z"/></svg>${streak} egymás után</span>`:'');spop=false;$('#m2').textContent=s?`${s.b+1}. doboz`:'Új kártya';
     $('#pb').style.width=qi/q.length*100+'%';
     v.innerHTML=cardHTML(c,open?`<div class="acts"><button class="b1" data-r="1">Nem tudtam<small>hamarosan újra</small></button><button class="b2" data-r="2">Majdnem<small>holnap</small></button><button class="b3" data-r="3">Tudtam<small>${IV[s?Math.min(5,Math.max(1,s.b+1)):1]} nap múlva</small></button></div><div class="kbd">Billentyűk: 1 · 2 · 3</div>`:`<div class="nav"><button class="btn pri" id="flip">Megfordítom</button></div><div class="kbd">Szóköz: fordítás</div>`)}
   else if(mode==='learn'){
@@ -303,7 +368,13 @@ function rate(r){const c=q[qi],now=Date.now();let s=S[c.id]||{b:0,d:now};
     else{const nb=S[c.id]?Math.min(5,Math.max(1,s.b+1)):1;s={b:nb,d:now+IV[nb]*DAY}}
     s.t=now;s.r=r;S[c.id]=s;save()}
   else{if(r===1)q.splice(Math.min(q.length,qi+4),0,c);S[c.id]=Object.assign({b:0,d:now},S[c.id],{r,t:now});save()}
-  stats[r]++;done++;qi++;open=false;render()}
+  if(r===3){streak++;spop=streak>=3}else streak=0;
+  stats[r]++;done++;qi++;open=false;deal=true;render()}
+let streak=0,spop=false,deal=false,cfShown=false;
+function flyRate(r){const c=$('#cd');if(!c||RM.matches){rate(r);return}busy=true;c.classList.add('fly'+r);setTimeout(()=>{busy=false;rate(r)},280)}
+function confetti(){if(cfShown||RM.matches)return;cfShown=true;const w=document.createElement('div');w.className='cf';const cs=['#6d4aff','#0f9d69','#f5a524','#f0444a','#2f7cf6',getComputedStyle(document.documentElement).getPropertyValue('--deck')];
+  for(let i=0;i<42;i++){const e=document.createElement('i');const a=Math.random()*Math.PI*2,d=120+Math.random()*260;e.style.cssText=`background:${cs[i%cs.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d*.7+220}px;--rr:${Math.random()*720-360}deg;animation-delay:${Math.random()*90}ms`;w.appendChild(e)}
+  document.body.appendChild(w);setTimeout(()=>w.remove(),1800)}
 
 function answer(i){if(answered)return;const m=tq[ti];answered=i+1;if(i===m.c)tscore++;else twrong.push(m);render()}
 
@@ -316,10 +387,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,#cd,#oc')
   if(b.dataset.tt!==undefined){ttype=b.dataset.tt;save();start();return}
   if(b.dataset.or!==undefined){const p=+b.dataset.or;tscore+=p;if(p<1)twrong.push(tq[ti]);ti++;topen=false;render();return}
   if(b.id==='oflip'||b.id==='oc'){flipCard(()=>topen=!topen);return}
+  if(b.id==='ftog'){const o=b.closest('.ctl').classList.toggle('fo');b.setAttribute('aria-expanded',o);return}
   if(b.id==='shuf'){shuf=!shuf;save();start();return}
   if(b.id==='hard'){hard=!hard;save();start();return}
   if(b.id==='gohard'){hard=true;mode='rev';save();start();return}
-  if(b.dataset.r){if(!busy)rate(+b.dataset.r);return}
+  if(b.dataset.r){if(!busy)flyRate(+b.dataset.r);return}
   if(b.dataset.o!==undefined){answer(+b.dataset.o);return}
   if(b.id==='cd'||b.id==='flip'){if(mode!=='test')flipCard(()=>open=!open);return}
   if(b.id==='prev'){qi=Math.max(0,qi-1);open=false;render();return}
@@ -334,7 +406,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))re
   if(mode==='test'){const cur=tq[ti];if(cur&&cur.type==='o'){if(k===' '){flipCard(()=>topen=!topen);e.preventDefault()}else if(topen&&'123'.includes(k)){const p=[0,0.5,1][+k-1];tscore+=p;if(p<1)twrong.push(cur);ti++;topen=false;render()}return}
     const i='abcd1234'.indexOf(k.toLowerCase());if(i>=0&&!answered&&ti<tq.length){answer(i%4);e.preventDefault()}else if(k==='Enter'&&answered){ti++;answered=false;render();e.preventDefault()}return}
   if(k===' '||(k==='Enter'&&e.target.id==='cd')){if(qi<q.length){flipCard(()=>open=!open);e.preventDefault()}return}
-  if(mode==='rev'&&open&&'123'.includes(k)&&qi<q.length){rate(+k);return}
+  if(mode==='rev'&&open&&'123'.includes(k)&&qi<q.length){if(!busy)flyRate(+k);return}
   if(mode==='learn'){if(k==='ArrowRight'&&qi<q.length-1){qi++;open=false;render()}if(k==='ArrowLeft'&&qi>0){qi--;open=false;render()}}
 });
 
@@ -364,9 +436,9 @@ async function remote(){try{if(!window.claude||!window.claude.use)return;const d
 
 function menuStats(d){let S2={};try{S2=JSON.parse(localStorage.getItem(d.key)||'{}')||{}}catch(e){}
   let tot=0,known=0,hardN=0;d.data.forEach(t=>t.c.forEach((c,i)=>{tot++;const s=S2[t.n+'-'+i];if(!s)return;const r=s.r??(s.b>0?3:1);if(r===3)known++;else if(r)hardN++}));
-  const mc=d.data.reduce((a,t)=>a+t.m.length,0);return{tot,known,hardN,mc,n:d.data.length}}
-function showMenu(){document.body.classList.add('menu');$('#sum').textContent='Válaszd ki, mit szeretnél tanulni';
-  $('#decks').innerHTML=Object.entries(DECKS).map(([id,d])=>{const st=menuStats(d);return`<button class="deck" data-deck="${id}"><span class="k">${esc(d.kicker)}</span><h3>${esc(d.title)}</h3><p class="d">${esc(d.desc)}</p><div class="st"><span><b>${st.n}</b> ${d.unit}</span><span><b>${st.tot}</b> kártya</span><span><b>${st.mc}</b> tesztkérdés</span><span><b>${st.known}</b> tudom</span></div><div class="bar"><i style="width:${st.tot?st.known/st.tot*100:0}%"></i></div><span class="go">Megnyitás →</span></button>`}).join('')+`<button class="deck add" id="addsubj" type="button"><span class="plus" aria-hidden="true">+</span><h3>Új tárgy</h3><p class="d">Hogyan kerül ide egy újabb tárgy?</p></button>`}
+  const mc=d.data.reduce((a,t)=>a+t.m.length,0)+d.data.reduce((a,t)=>a+(t.o||[]).length,0);return{tot,known,hardN,mc,n:d.data.length}}
+function showMenu(){document.body.classList.add('menu');$('#sum').textContent='Tanulás, ismétlés és teszt, tárgyanként.';
+  $('#decks').innerHTML=Object.entries(DECKS).map(([id,d])=>{const st=menuStats(d),p=x=>st.tot?x/st.tot*100:0;return`<button class="deck" data-deck="${id}" style="--c:${colorOf(id)}"><span class="art" aria-hidden="true"><span></span><span></span><span></span></span><span class="bd"><span class="k">${esc(d.kicker)}</span><h3>${esc(d.title)}</h3><span class="d">${esc(d.desc)}</span><span class="st"><span><b>${st.n}</b> ${d.unit}</span><span><b>${st.tot}</b> kártya</span><span><b>${st.mc}</b> tesztkérdés</span><span><b>${st.known}</b> tudom</span></span><span class="bar" title="${st.known} tudom, ${st.hardN} gyakorolni"><i class="k1" style="width:${p(st.known)}%"></i><i class="k2" style="width:${p(st.hardN)}%"></i></span></span></button>`}).join('')+`<button class="deck add" id="addsubj" type="button"><span class="plus" aria-hidden="true">+</span><h3>Új tárgy</h3><span class="d">Hogyan kerül ide egy újabb pakli?</span></button>`}
 document.addEventListener('click',e=>{if(e.target.closest('#addsubj')){e.stopImmediatePropagation();document.getElementById('insth').textContent='Új tárgy hozzáadása';document.getElementById('instp').textContent='Az új tárgy kártyáit Claude készíti el a te anyagaidból, és teszi fel ide.';document.getElementById('instl').innerHTML='<li>Nyiss egy beszélgetést Claude-dal (akár a tárgy saját projektjében), és csatold vagy add meg az anyagot: tételsor, jegyzet, diák.</li><li>Írd meg: <b>„Tedd be ezt a tárgyat a Tanulókártyák appba.”</b></li><li>Pár perc múlva az új tárgy megjelenik ebben a menüben, ugyanezen a linken. A meglévő tárgyak haladása megmarad.</li>';document.getElementById('instbox').style.display='flex';return}
   const b=e.target.closest('[data-deck],#tomenu');if(!b)return;e.stopImmediatePropagation();
   location.hash=b.id==='tomenu'?'':b.dataset.deck},true);
