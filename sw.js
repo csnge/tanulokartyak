@@ -1,9 +1,9 @@
 // Tanulókártyák – offline működés. Netkapcsolattal mindig a friss fájlok jönnek, offline a mentett változat.
 // Új tárgynál a targyak/ fájlt ide is fel kell venni, és a verziót (C) eggyel emelni.
 // A fájlokat mindig a szervertől kérdezi le (no-cache), így a változások azonnal megjelennek.
-const C='tanulokartyak-v13';
+const C='tanulokartyak-v14';
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-180.png',
-  './targyak/attitud.js?v=7','./targyak/vezetes.js?v=7','./targyak/zv1.js?v=7','./targyak/zv2.js?v=7','./targyak/zv3.js?v=7','./targyak/zv4.js?v=7','./targyak/zv5.js?v=7'];
+  './targyak/attitud.js?v=7','./targyak/vezetes.js?v=7','./targyak/zv1.js?v=7','./targyak/zv2.js?v=7','./targyak/zv3.js?v=7','./targyak/zv4.js?v=7','./targyak/zv5.js?v=7','./targyak/zv6.js?v=7'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

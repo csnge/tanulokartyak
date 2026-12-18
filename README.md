@@ -13,6 +13,7 @@ Interaktív tanulókártyák (tanulás, ismétlés, teszt) több tárgyhoz, men�
 - Záróvizsga 3. tétel – Attitűd és döntés (`targyak/zv3.js`)
 - Záróvizsga 4. tétel – Az egészséges személyiség (`targyak/zv4.js`)
 - Záróvizsga 5. tétel – Pszichometria (`targyak/zv5.js`)
+- Záróvizsga +1. tétel – Vezetési koncepciók (`targyak/zv6.js`)
 
 ## Új tárgy hozzáadása
 
