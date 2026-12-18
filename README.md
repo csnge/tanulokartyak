@@ -10,6 +10,7 @@ Interaktív tanulókártyák (tanulás, ismétlés, teszt) több tárgyhoz, men�
 - Vezetéspszichológia – 2. rész (`targyak/vezetes.js`)
 - Záróvizsga 1. tétel – Pályatanácsadás és fejlődéslélektan (`targyak/zv1.js`)
 - Záróvizsga 2. tétel – A megismerés építőkövei (`targyak/zv2.js`)
+- Záróvizsga 3. tétel – Attitűd és döntés (`targyak/zv3.js`)
 
 ## Új tárgy hozzáadása
 
