@@ -334,7 +334,7 @@ function cardHTML(c,actions){const t=D.find(x=>x.n===c.n);
   const dl=deal;deal=false;return`<div class="card${open?' open':''}${dl?' deal':''}" id="cd" tabindex="0" role="button" aria-label="Kártya megfordítása"><div class="tag"><b>${c.n}. ${UNIT}</b><em>${KINDS[c.k]}</em><span>${esc(t.t)}</span></div>
   <p class="q">${esc(c.q)}</p><div class="a">${fmt(c.a)}</div><div class="hint">Gondold végig a választ, aztán koppints a kártyára</div></div>${actions}`}
 
-function render(){render0();fnote();persist();
+function render(){render0();persist();
   if(mode==='rev'&&qi>=q.length&&done>=5&&stats[3]/done>=.7)confetti();
   if(mode==='test'&&tq.length&&ti>=tq.length&&tscore/tq.length>=.8)confetti()}
 function fnote(){if(mode!=='rev'||!(selT.size||selK.size||hard))return;const p=[];
