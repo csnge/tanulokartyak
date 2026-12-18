@@ -481,6 +481,10 @@ b.addEventListener('click',async()=>{
 document.getElementById('instx').addEventListener('click',()=>bx.style.display='none');
 bx.addEventListener('click',e=>{if(e.target===bx)bx.style.display='none'});
 }</script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>/* Frissítés: új verzió (sw.js C emelése) esetén a nyitott/telepített app is magától újratölt */
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{let last=Date.now();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>6e4){last=Date.now();reg.update().catch(()=>{})}})}).catch(()=>{}))}</script>
 </body>
 </html>
