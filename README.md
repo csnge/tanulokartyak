@@ -13,6 +13,6 @@ Interaktív tanulókártyák (tanulás, ismétlés, teszt) több tárgyhoz, men�
 
 1. `targyak/_minta.js` lemásolása `targyak/<azonosító>.js` néven, kitöltve.
 2. `index.html`: egy új `<script src="targyak/<azonosító>.js"></script>` sor a többi mellé.
-3. `sw.js`: a fájl felvétele a `CORE` listába, és a `C` verzió emelése.
+3. `sw.js`: a fájl felvétele a `CORE` listába, és a `C` verzió emelése. Módosításkor a `?v=` számot is emeld az `index.html`-ben.
 
 A haladás tárgyanként, a böngészőben mentődik (`key` mező), ezért egy tárgy kulcsát később ne változtasd.
