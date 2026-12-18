@@ -8,7 +8,7 @@ Interaktív tanulókártyák (tanulás, ismétlés, teszt) több tárgyhoz, men�
 
 - Értékítélet és attitűd – 18 tétel (`targyak/attitud.js`)
 - Vezetéspszichológia – 2. rész (`targyak/vezetes.js`)
-- Záróvizsga – Pszichológia MA, 5 + 1 tétel (`targyak/zarovizsga.js`)
+- Záróvizsga 1. tétel – Pályatanácsadás és fejlődéslélektan (`targyak/zv1.js`)
 
 ## Új tárgy hozzáadása
 
