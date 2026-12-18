@@ -1,9 +1,9 @@
 // Tanulókártyák – offline működés. Netkapcsolattal mindig a friss fájlok jönnek, offline a mentett változat.
 // Új tárgynál a targyak/ fájlt ide is fel kell venni, és a verziót (C) eggyel emelni.
 // A fájlokat mindig a szervertől kérdezi le (no-cache), így a változások azonnal megjelennek.
-const C='tanulokartyak-v7';
+const C='tanulokartyak-v8';
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-180.png',
-  './targyak/attitud.js?v=6','./targyak/vezetes.js?v=6'];
+  './targyak/attitud.js?v=6','./targyak/vezetes.js?v=6','./targyak/zarovizsga.js?v=6'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
